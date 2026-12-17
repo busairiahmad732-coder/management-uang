@@ -13,6 +13,11 @@ function Sidebar({ mobileOpen, setMobileOpen, sidebarKecil }) {
             nama: "Data Uang",
             link: "/data-uang",
             icon: "solar:wallet-money-bold"
+        },
+        {
+            nama: "Riwayat Transaksi",
+            link: "/riwayat-transaksi",
+            icon: "fa-solid:history"
         }
     ];
 

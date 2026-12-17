@@ -8,17 +8,20 @@ function Dashboard() {
         {
             icon: "solar:wallet-money-bold",
             judul: "Pencatatan Keuangan",
-            deskripsi: "Catat setiap pemasukan dan pengeluaran dengan mudah."
+            deskripsi: "Catat setiap pemasukan dan pengeluaran dengan mudah.",
+            link: ""
         },
         {
             icon: "solar:chart-2-bold",
             judul: "Ringkasan Keuangan",
-            deskripsi: "Pantau kondisi keuangan melalui total pemasukan, pengeluaran, dan saldo."
+            deskripsi: "Pantau kondisi keuangan melalui total pemasukan, pengeluaran, dan saldo.",
+            link: "/data-uang"
         },
         {
             icon: "solar:clipboard-list-bold",
             judul: "Riwayat Transaksi",
-            deskripsi: "Lihat dan kelola seluruh transaksi yang telah dicatat."
+            deskripsi: "Lihat dan kelola seluruh transaksi yang telah dicatat.",
+            link: "/riwayat-transaksi"
         }
     ];
 
@@ -103,7 +106,8 @@ function Dashboard() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
 
                     {fitur.map((item) => (
-                        <div
+                        <a
+                            href={item.link}
                             key={item.judul}
                             className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm hover:shadow-md transition"
                         >
@@ -123,7 +127,7 @@ function Dashboard() {
                                 {item.deskripsi}
                             </p>
 
-                        </div>
+                        </a>
                     ))}
 
                 </div>

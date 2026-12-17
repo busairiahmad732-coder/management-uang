@@ -6,6 +6,7 @@ import { Routes, Route } from "react-router-dom";
 import Layout from "./komponen/Layout";
 import Dashboard from "./komponen/Dashboard";
 import Login from "./komponen/Login";
+import RiwayatTransaksi from "./komponen/RiwayatTransaksi";
 
 function App() {
   const [dataUang, setDataUang] = useState([]);
@@ -38,6 +39,17 @@ function App() {
             <DataUang
               dataUang={dataUang}
               setDataUang={setDataUang}
+              loadingGet={loadingGet}
+              errorGet={errorGet}
+            />
+          }
+        />
+
+        <Route
+          path="/riwayat-transaksi"
+          element={
+            <RiwayatTransaksi
+              dataUang={dataUang}
               loadingGet={loadingGet}
               errorGet={errorGet}
             />

@@ -25,19 +25,38 @@ function DataUang({ dataUang, setDataUang, loadingGet, errorGet }) {
     const [modalTampil, setModalTampil] = useState(false);
     const [editData, setEditData] = useState(null);
     const [detailData, setDetaildata] = useState(null);
-    const [waktuSekarang, setWaktuSekarang] = useState(Date.now());
 
     const [search, setSearch] = useState("");
     const [jenis, setJenis] = useState("Semua jenis");
     const [sorting, setSorting] = useState("Terbaru");
     const [halaman, setHalaman] = useState(1);
-
     const perHalaman = 5;
 
     const [notifikasi, setNotifikasi] = useState(null);
+    const [waktuSekarang, setWaktuSekarang] = useState(Date.now());
+
+    // MWNGUBAH TANGGAL MENJADI FORMAT LOKAL
+    const formatTanggalLokal = (tanggal) => {
+        const date = new Date(tanggal);
+
+        if (isNaN(date.getTime())) return "";
+
+        const tahun = date.getFullYear();
+        const bulan = String(date.getMonth() + 1).padStart(2, "0");
+        const hari = String(date.getDate()).padStart(2, "0");
+
+        return `${tahun}-${bulan}-${hari}`;
+    };
+
+    // MENGAMBIL TRANSAKSI HARI INI
+    const hariIni = formatTanggalLokal(waktuSekarang);
+
+    const transaksiHariIni = (dataUang || []).filter((item) => {
+        return formatTanggalLokal(item.dibuatPada) === hariIni;
+    });
 
     // SEARCHING DAN FILTERING
-    let hasil = (dataUang || []).filter((item) => {
+    let hasil = transaksiHariIni.filter((item) => {
         const cocokSearch =
             item.nama.toLowerCase().includes(search.toLowerCase());
 
@@ -50,11 +69,11 @@ function DataUang({ dataUang, setDataUang, loadingGet, errorGet }) {
     // SORTING
     hasil.sort((a, b) => {
         if (sorting === "Terbaru") {
-            return new Date(b.tanggal) - new Date(a.tanggal);
+            return new Date(b.dibuatPada) - new Date(a.dibuatPada);
         }
 
         if (sorting === "Terlama") {
-            return new Date(a.tanggal) - new Date(b.tanggal);
+            return new Date(a.dibuatPada) - new Date(b.dibuatPada);
         }
 
         if (sorting === "Nominal tertinggi") {
@@ -96,6 +115,19 @@ function DataUang({ dataUang, setDataUang, loadingGet, errorGet }) {
     }, 0);
 
     const saldo = pemasukan - pengeluaran;
+
+    // TRANSAKSI TERBARU
+    const transaksiTerbaru = [...(dataUang || [])].sort(
+        (a, b) => new Date(b.dibuatPada) - new Date(a.dibuatPada)
+    );
+
+    const pemasukanTerbaru = transaksiTerbaru.find(
+        (item) => item.jenis === "pemasukan"
+    );
+
+    const pengeluaranTerbaru = transaksiTerbaru.find(
+        (item) => item.jenis === "pengeluaran"
+    );
 
     // MEMBUKA MODAL TAMBAH
     const tambahTransaksi = () => {
@@ -228,14 +260,18 @@ function DataUang({ dataUang, setDataUang, loadingGet, errorGet }) {
                         warna: "bg-blue-100 text-blue-600"
                     },
                     {
-                        nama: "Total Pemasukan",
-                        jumlah: pemasukan,
+                        nama: "Pemasukan Terbaru",
+                        jumlah: pemasukanTerbaru
+                            ? Number(pemasukanTerbaru.nominal)
+                            : 0,
                         icon: "andrsrxn:money-in",
                         warna: "bg-green-100 text-green-600"
                     },
                     {
-                        nama: "Total Pengeluaran",
-                        jumlah: pengeluaran,
+                        nama: "Pengeluaran Terbaru",
+                        jumlah: pengeluaranTerbaru
+                            ? Number(pengeluaranTerbaru.nominal)
+                            : 0,
                         icon: "andrsrxn:money-out",
                         warna: "bg-red-100 text-red-600"
                     }
@@ -249,10 +285,12 @@ function DataUang({ dataUang, setDataUang, loadingGet, errorGet }) {
                                 <p className="text-sm text-gray-500">
                                     {item.nama}
                                 </p>
+
                                 <h2 className="text-2xl font-bold text-gray-800 mt-2">
                                     Rp{item.jumlah.toLocaleString("id-ID")}
                                 </h2>
                             </div>
+
                             <div className={`p-3 rounded-xl ${item.warna}`}>
                                 <Icon icon={item.icon} className="text-2xl" />
                             </div>
@@ -435,7 +473,7 @@ function DataUang({ dataUang, setDataUang, loadingGet, errorGet }) {
             </div>
 
             {/* PAGINATION */}
-            <div className="p-5 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="p-5 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4">
 
                 <p className="text-sm text-gray-500">
                     Halaman {totalHalaman === 0 ? 0 : halaman} dari {totalHalaman}
@@ -453,7 +491,7 @@ function DataUang({ dataUang, setDataUang, loadingGet, errorGet }) {
                     <button
                         disabled={halaman >= totalHalaman || totalHalaman === 0}
                         onClick={() => setHalaman(halaman + 1)}
-                        className="p-2 rounded-full disabled:opacity-40 disabled:bg-gray-300 disabled:text-gray-800 disabled:cursor-not-allowed4444444 hover:bg-blue-500 hover:text-white"
+                        className="p-2 rounded-full disabled:opacity-40 disabled:bg-gray-300 disabled:text-gray-800 disabled:cursor-not-allowed hover:bg-blue-500 hover:text-white"
                     >
                         <Icon icon="akar-icons:arrow-right-thick" className="size-5" />
                     </button>
