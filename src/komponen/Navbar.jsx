@@ -59,9 +59,9 @@ function Navbar({ setMobileOpen, setSidebarKecil }) {
                 </button>
 
                 <div>
-                    <h2 className="text-lg sm:text-xl font-bold text-gray-800">
+                    <a href="/" className="text-lg sm:text-xl font-bold text-gray-800">
                         Dashboard
-                    </h2>
+                    </a>
 
                     <p className="text-xs sm:text-sm text-gray-500">
                         Selamat Datang di Money Management
