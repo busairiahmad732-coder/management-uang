@@ -55,38 +55,10 @@ function DataUang({ dataUang, setDataUang, loadingGet, errorGet }) {
         return formatTanggalLokal(item.dibuatPada) === hariIni;
     });
 
-    // SEARCHING DAN FILTERING
-    let hasil = transaksiHariIni.filter((item) => {
-        const cocokSearch =
-            item.nama.toLowerCase().includes(search.toLowerCase());
-
-        const cocokFilter =
-            jenis === "Semua jenis" || item.jenis === jenis;
-
-        return cocokSearch && cocokFilter;
-    });
-
-    // SORTING
-    hasil.sort((a, b) => {
-        if (sorting === "Terbaru") {
-            return new Date(b.dibuatPada) - new Date(a.dibuatPada);
-        }
-
-        if (sorting === "Terlama") {
-            return new Date(a.dibuatPada) - new Date(b.dibuatPada);
-        }
-
-        if (sorting === "Nominal tertinggi") {
-            return Number(b.nominal) - Number(a.nominal);
-        }
-
-        return Number(a.nominal) - Number(b.nominal);
-    });
-
     // PAGINATION
-    const totalHalaman = Math.ceil(hasil.length / perHalaman);
+    const totalHalaman = Math.ceil(transaksiHariIni.length / perHalaman);
 
-    const dataHalaman = hasil.slice(
+    const dataHalaman = transaksiHariIni.slice(
         (halaman - 1) * perHalaman,
         halaman * perHalaman
     );
@@ -299,70 +271,16 @@ function DataUang({ dataUang, setDataUang, loadingGet, errorGet }) {
                 ))}
             </div>
 
-            {/* FILTER */}
-            <div className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-
-                    {/* SEARCH */}
-                    <div className="relative">
-                        <Icon
-                            icon="solar:magnifer-linear"
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xl"
-                        />
-
-                        <input
-                            type="text"
-                            placeholder="Cari nama transaksi..."
-                            value={search}
-                            onChange={(e) => {
-                                setSearch(e.target.value);
-                                setHalaman(1);
-                            }}
-                            className="w-full border border-gray-200 rounded-lg pl-10 pr-4 py-3 text-sm outline-none focus:border-blue-500"
-                        />
-                    </div>
-
-                    {/* FILTER JENIS */}
-                    <select
-                        value={jenis}
-                        onChange={(e) => {
-                            setJenis(e.target.value);
-                            setHalaman(1);
-                        }}
-                        className="border border-gray-200 rounded-lg px-4 py-3 text-sm outline-none focus:border-blue-500"
-                    >
-                        <option value="Semua jenis">Semua Transaksi</option>
-                        <option value="pemasukan">Pemasukan</option>
-                        <option value="pengeluaran">Pengeluaran</option>
-                    </select>
-
-                    {/* SORTING */}
-                    <select
-                        value={sorting}
-                        onChange={(e) => {
-                            setSorting(e.target.value);
-                            setHalaman(1);
-                        }}
-                        className="border border-gray-200 rounded-lg px-4 py-3 text-sm outline-none focus:border-blue-500"
-                    >
-                        <option value="Terbaru">Terbaru</option>
-                        <option value="Terlama">Terlama</option>
-                        <option value="Nominal Tertinggi">Nominal Tertinggi</option>
-                        <option value="Nominal Terendah">Nominal Terendah</option>
-                    </select>
-                </div>
-            </div>
-
             {/* TABEL */}
             <div className="bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden">
 
                 <div className="p-5 border-b border-gray-100">
                     <h2 className="font-semibold text-gray-800">
-                        Riwayat Transaksi
+                        Riwayat Transaksi Hari Ini
                     </h2>
 
                     <p className="text-xs text-gray-500 mt-1">
-                        Menampilkan {hasil.length} data transaksi
+                        Menampilkan {transaksiHariIni.length} data transaksi
                     </p>
                 </div>
 

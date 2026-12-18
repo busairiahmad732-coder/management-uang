@@ -30,7 +30,7 @@ function App() {
     <Routes>
       <Route path="login" element={<Login />} />
       <Route element={<Layout />}>
-        <Route path="/" element={<Dashboard />} />
+        <Route path="/" element={<Dashboard dataUang={dataUang} />} />
 
 
         <Route

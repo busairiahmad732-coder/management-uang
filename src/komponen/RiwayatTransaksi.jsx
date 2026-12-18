@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import ModalDetail from "./ModalDetail";
 
 function RiwayatTransaksi({ dataUang, loadingGet, errorGet }) {
+    const [search, setSearch] = useState("");
+    const [jenis, setJenis] = useState("Semua jenis")
     const [sorting, setSorting] = useState("Terbaru");
     const [halamanAktif, setHalamanAktif] = useState(1);
     const dataPerHalaman = 10;
@@ -22,8 +24,17 @@ function RiwayatTransaksi({ dataUang, loadingGet, errorGet }) {
             year: "numeric"
         });
     }
+    let hasil = dataUang.filter((item) => {
+        const cocokSearch =
+            item.nama.toLowerCase().includes(search.toLowerCase());
+
+        const cocokFilter =
+            jenis === "Semua jenis" || item.jenis === jenis;
+
+        return cocokSearch && cocokFilter;
+    })
     // SORTING
-    const hasil = dataUang.sort((a, b) => {
+    hasil.sort((a, b) => {
         if (sorting === "Terbaru") {
             return new Date(b.dibuatPada) - new Date(a.dibuatPada);
         }
@@ -38,6 +49,12 @@ function RiwayatTransaksi({ dataUang, loadingGet, errorGet }) {
         (halamanAktif - 1) * dataPerHalaman,
         halamanAktif * dataPerHalaman
     );
+    const handleReset = () => {
+        setSearch("");
+        setJenis("Semua jenis");
+        setSorting("Terbaru");
+        setHalamanAktif(1);
+    }
 
     useEffect(() => {
         if (halamanAktif > totalHalaman && totalHalaman > 0) {
@@ -86,15 +103,57 @@ function RiwayatTransaksi({ dataUang, loadingGet, errorGet }) {
                         </div>
                     </div>
 
-                    {/* Sorting */}
+                </div>
+            </div>
+
+            {/* FILTER */}
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+
+                    {/* SEARCH */}
+                    <div className="relative">
+                        <Icon icon="akar-icons:search" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xl" />
+                        <input
+                            type="text"
+                            placeholder="Cari riwayat transaksi..."
+                            value={search}
+                            onChange={(e) => {
+                                setSearch(e.target.value);
+                                setHalamanAktif(1);
+                            }}
+                            className="w-full border border-gray-200 rounded-lg pl-10 pr-4 py-3 text-sm outline-none focus:border-blue-500"
+                        />
+                    </div>
+
+                    {/* FILTER */}
+                    <select
+                        value={jenis}
+                        onChange={(e) => setJenis(e.target.value)}
+                        className="w-full border border-gray-200 text-gray-600 rounded-xl px-4 py-3 outline-none focus:border-blue-500"
+                    >
+                        <option value="Semua jenis">Pilih jenis transaksi</option>
+                        <option value="pemasukan">pemasukan</option>
+                        <option value="pengeluaran">pengeluaran</option>
+                    </select>
+                    {/* SORTING */}
                     <select
                         value={sorting}
                         onChange={(e) => setSorting(e.target.value)}
-                        className="border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-blue-500"
+                        className="w-full border border-gray-200 text-gray-600 rounded-xl px-4 py-3 outline-none focus:border-blue-500"
                     >
                         <option value="Terbaru">Terbaru</option>
                         <option value="Terlama">Terlama</option>
                     </select>
+                </div>
+                {/* RESET */}
+                <div className="flex justify-end">
+                    <button
+                        onClick={handleReset}
+                        className="mt-5 px-3 py-1 rounded-lg items-right bg-yellow-400 hover:bg-yellow-700 hover:text-white flex items-center gap-2"
+                    >
+                        <Icon icon="grommet-icons:power-reset" />
+                        Reset
+                    </button>
                 </div>
             </div>
 

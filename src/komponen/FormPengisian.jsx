@@ -142,7 +142,7 @@ function FormPengisian({ onSubmit, onClose, editData, loading }) {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-blue-500 hover:bg-blue-700 text-white rounded-lg py-3 disabled:opacity-500"
+                        className="w-full bg-blue-500 hover:bg-blue-700 text-white rounded-lg py-3 disabled:opacity-50 disabled:bg-gray-500 disabled:cursor-not-allowed"
                     >
                         {loading
                             ? "Menyimpan..."

@@ -1,8 +1,68 @@
 import { Icon } from "@iconify/react";
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 
-function Dashboard() {
+function Dashboard({ dataUang = [] }) {
     const navigate = useNavigate();
+
+
+    // STATISTIK BERDASARKAN SETIAP TRANSAKSI
+    const [transaksiHover, setTransaksiHover] = useState(null);
+
+    const tahunSekarang = new Date().getFullYear();
+
+    const transaksiStatistik = dataUang
+        .filter((item) => {
+            if (!item.dibuatPada) return false;
+
+            return new Date(item.dibuatPada).getFullYear() === tahunSekarang;
+        })
+        .sort((a, b) =>
+            new Date(a.dibuatPada) - new Date(b.dibuatPada)
+        );
+
+    // MENGHITUNG NILAI MAKSIMAL
+    const nilaiMaksimal = Math.max(
+        ...transaksiStatistik.map((item) => Number(item.nominal)),
+        0
+    );
+
+    const batasGrafik = nilaiMaksimal > 0
+        ? Math.ceil(nilaiMaksimal / 4) * 4
+        : 4;
+
+    // UKURAN GRAFIK
+    const lebarGrafik = 1330;
+
+    // MENENTUKAN POSISI TITIK
+    const posisiX = (index) => {
+    return 80 + index * 60;
+};
+
+    const posisiY = (nominal) => {
+        return 250 - (
+            Number(nominal) / batasGrafik
+        ) * 210;
+    };
+
+    // MEMBUAT GARIS PEMASUKAN DAN PENGELUARAN
+    const buatTitik = (jenis) => {
+        return transaksiStatistik
+            .map((item, index) => {
+                if (item.jenis !== jenis) return null;
+
+                return {
+                    x: posisiX(index),
+                    y: posisiY(item.nominal),
+                    item
+                };
+            })
+            .filter(Boolean);
+    };
+
+    const titikPemasukan = buatTitik("pemasukan");
+    const titikPengeluaran = buatTitik("pengeluaran");
+
 
     const fitur = [
         {
@@ -56,6 +116,216 @@ function Dashboard() {
                         <Icon icon="solar:arrow-right-linear" className="text-xl" />
                     </button>
 
+                </div>
+            </section>
+
+
+            {/* STATISTIK KEUANGAN */}
+            <section className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+
+                <div className="mb-6">
+                    <h2 className="text-xl font-bold text-gray-800">
+                        Statistik Keuangan
+                    </h2>
+
+                    <p className="text-sm text-gray-500 mt-1">
+                        Statistik setiap transaksi tahun {tahunSekarang}
+                    </p>
+                </div>
+
+                {/* KETERANGAN GARIS */}
+                <div className="flex gap-6 mb-5 text-sm">
+                    <span className="flex items-center gap-2 text-gray-600">
+                        <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                        Pemasukan
+                    </span>
+
+                    <span className="flex items-center gap-2 text-gray-600">
+                        <span className="w-3 h-3 rounded-full bg-red-500"></span>
+                        Pengeluaran
+                    </span>
+                </div>
+
+                {/* GRAFIK */}
+                <div className="w-full overflow-x-auto">
+                    <div className="relative" style={{ width: lebarGrafik, height: 320 }}>
+                        {transaksiStatistik.length === 0 ? (
+                            <div className="py-16 text-center text-gray-500">
+                                Belum ada transaksi tahun ini.
+                            </div>
+                        ) : (
+                            <svg
+                                viewBox={`0 0 ${lebarGrafik} 320`}
+                                width={lebarGrafik}
+                                height="320"
+                                className="max-w-none"
+                            >
+
+                                {/* GARIS GRID */}
+                                {[0, 1, 2, 3, 4].map((angka) => {
+                                    const y = 250 - (angka / 4) * 210;
+                                    const nilai = (batasGrafik / 4) * angka;
+
+                                    return (
+                                        <g key={angka}>
+                                            <line
+                                                x1="60"
+                                                y1={y}
+                                                x2={lebarGrafik - 20}
+                                                y2={y}
+                                                stroke="#e5e7eb"
+                                                strokeDasharray="4 4"
+                                            />
+
+                                            <text
+                                                x="50"
+                                                y={y + 4}
+                                                textAnchor="end"
+                                                fontSize="12"
+                                                fill="#6b7280"
+                                            >
+                                                {Intl.NumberFormat("id-ID", {
+                                                    notation: "compact"
+                                                }).format(nilai)}
+                                            </text>
+                                        </g>
+                                    );
+                                })}
+
+                                {/* GARIS PEMASUKAN */}
+                                {titikPemasukan.length > 1 && (
+                                    <polyline
+                                        points={titikPemasukan
+                                            .map((item) => `${item.x},${item.y}`)
+                                            .join(" ")}
+                                        fill="none"
+                                        stroke="#22c55e"
+                                        strokeWidth="3"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    />
+                                )}
+
+                                {/* GARIS PENGELUARAN */}
+                                {titikPengeluaran.length > 1 && (
+                                    <polyline
+                                        points={titikPengeluaran
+                                            .map((item) => `${item.x},${item.y}`)
+                                            .join(" ")}
+                                        fill="none"
+                                        stroke="#ef4444"
+                                        strokeWidth="3"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    />
+                                )}
+
+                                {/* TITIK PEMASUKAN */}
+                                {titikPemasukan.map((titik, index) => (
+                                    <circle
+                                        key={`masuk-${titik.item.id}`}
+                                        cx={titik.x}
+                                        cy={titik.y}
+                                        r="5"
+                                        fill="#22c55e"
+                                        onMouseEnter={() => setTransaksiHover({
+                                            data: titik.item,
+                                            x: titik.x,
+                                            y: titik.y
+                                        })}
+                                        onMouseLeave={() => setTransaksiHover(null)}
+                                        className="cursor-pointer"
+                                    >
+                                        <title>
+                                            {titik.item.nama} | {new Date(titik.item.dibuatPada).toLocaleDateString("id-ID")} | Rp{Number(titik.item.nominal).toLocaleString("id-ID")}
+                                        </title>
+                                    </circle>
+                                ))}
+
+                                {/* TITIK PENGELUARAN */}
+                                {titikPengeluaran.map((titik) => (
+                                    <circle
+                                        key={`keluar-${titik.item.id}`}
+                                        cx={titik.x}
+                                        cy={titik.y}
+                                        r="5"
+                                        fill="#ef4444"
+                                        onMouseEnter={() => setTransaksiHover({
+                                            data: titik.item,
+                                            x: titik.x,
+                                            y: titik.y
+                                        })}
+                                        onMouseLeave={() => setTransaksiHover(null)}
+                                        className="cursor-pointer"
+                                    >
+                                        <title>
+                                            {titik.item.nama} | {new Date(titik.item.dibuatPada).toLocaleDateString("id-ID")} | Rp{Number(titik.item.nominal).toLocaleString("id-ID")}
+                                        </title>
+                                    </circle>
+                                ))}
+
+                                {/* TANGGAL SETIAP TRANSAKSI */}
+                                {transaksiStatistik.map((item, index) => (
+                                    <text
+                                        key={item.id}
+                                        x={posisiX(index)}
+                                        y="280"
+                                        textAnchor="end"
+                                        fontSize="10"
+                                        fill="#6b7280"
+                                        transform={`rotate(-45 ${posisiX(index)} 280)`}
+                                    >
+                                        {new Date(item.dibuatPada).toLocaleDateString("id-ID", {
+                                            day: "2-digit",
+                                            month: "short"
+                                        })}
+                                    </text>
+                                ))}
+
+                            </svg>
+                        )}
+
+                        {/* TOOLTIP MELAYANG */}
+                        {transaksiHover && (
+                            <div
+                                className="absolute z-50 pointer-events-none bg-white border border-gray-200 shadow-xl rounded-xl p-4 w-64"
+                                style={{
+                                    left: transaksiHover.x > lebarGrafik - 280
+                                        ? transaksiHover.x - 270
+                                        : transaksiHover.x + 12,
+                                    top: Math.max(10, transaksiHover.y - 45)
+                                }}
+                            >
+                                <h3 className="font-semibold text-gray-800 text-sm">
+                                    {transaksiHover.data.nama}
+                                </h3>
+
+                                <p className="text-xs text-gray-500 mt-1">
+                                    {new Date(
+                                        transaksiHover.data.dibuatPada
+                                    ).toLocaleString("id-ID")}
+                                </p>
+
+                                <div className="flex items-center justify-between mt-3">
+                                    <span className={`text-xs font-medium px-3 py-1 rounded-full ${transaksiHover.data.jenis === "pemasukan"
+                                        ? "bg-green-100 text-green-700"
+                                        : "bg-red-100 text-red-700"
+                                        }`}>
+                                        {transaksiHover.data.jenis}
+                                    </span>
+
+                                    <span className={`font-bold text-sm ${transaksiHover.data.jenis === "pemasukan"
+                                        ? "text-green-600"
+                                        : "text-red-600"
+                                        }`}>
+                                        Rp{Number(
+                                            transaksiHover.data.nominal
+                                        ).toLocaleString("id-ID")}
+                                    </span>
+                                </div>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </section>
 
